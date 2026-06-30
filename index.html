@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purpose of Latent Space in Deep Learning - Interactive Presentation</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for beautiful math equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    
+    <!-- GSAP for core smooth animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background Canvas for Global Neural Network/Particle Simulation -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+        <div class="logo">
+            <span class="logo-dot"></span>
+            LATENT SPACE
+        </div>
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+        <div class="slide-indicator">
+            <span id="current-slide-num">1</span> / <span id="total-slides-num">10</span>
+        </div>
+    </header>
+
+    <!-- Main Slides Wrapper -->
+    <main class="slides-wrapper">
+        
+        <!-- SECTION 1: HERO / TITLE -->
+        <section class="slide active" id="slide-1" data-index="1">
+            <div class="slide-content hero-content">
+                <div class="badge neon-text">AI KEYNOTE PRESENTATION</div>
+                <h1 class="main-title">Purpose of Latent Space</h1>
+                <p class="subtitle">The Hidden Mathematical Representation Behind Modern AI</p>
+                <p class="author-credit" style="color: var(--accent-blue); font-size: 1.15rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-top: -30px; margin-bottom: 50px; text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);">Made by Lingesh</p>
+                <div class="slide-footer">
+                    <button class="btn btn-primary btn-glow" onclick="presentation.next()">
+                        Start Presentation
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                    <div class="hint">Use Spacebar or Arrow Keys to navigate</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: THE PROBLEM (DIMENSIONALITY) -->
+        <section class="slide" id="slide-2" data-index="2">
+            <div class="slide-content grid-2">
+                <div class="text-block">
+                    <div class="badge">The Curse of Dimensionality</div>
+                    <h2>Can AI understand a 784-dimensional image directly?</h2>
+                    <p class="description">
+                        A simple \(28 \times 28\) pixel handwritten digit contains 784 dimensions. If we pass this raw input directly, the model gets lost in the noise of high-dimensional space.
+                    </p>
+                    <p class="description highlight-text">
+                        Compression is necessary to extract the <strong>semantic meaning</strong> of the data while discarding the noise.
+                    </p>
+                    <div class="compression-flow">
+                        <div class="dim-node raw-dim">784<span>Raw Pixels</span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="dim-node">256<span>Features</span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="dim-node">128<span>Features</span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="dim-node">32<span>Features</span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="dim-node latent-dim">2<span>Latent Space</span></div>
+                    </div>
+                </div>
+                <div class="visual-block-wrapper">
+                    <div class="glass-card visual-card" id="pixels-morph-container">
+                        <!-- Canvas for MNIST flattening and node compressing -->
+                        <canvas id="pixels-canvas" width="450" height="450"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: AUTOENCODER FLOW -->
+        <section class="slide" id="slide-3" data-index="3">
+            <div class="slide-content">
+                <div class="badge center-badge">Architecture</div>
+                <h2 class="center-title">The Autoencoder Pipeline</h2>
+                <p class="center-subtitle">How deep neural networks discover low-dimensional representations</p>
+                
+                <div class="autoencoder-diagram-container">
+                    <!-- Left: Original Image Block -->
+                    <div class="ae-block glass-card hover-glow" id="ae-input" data-tooltip="The high-dimensional raw input data (e.g., 784 pixels).">
+                        <div class="ae-block-header">Input Data</div>
+                        <div class="ae-digit-grid small-grid">
+                            <!-- JS will populate a raw digit image -->
+                        </div>
+                        <div class="dim-tag">Dimension: 784</div>
+                    </div>
+                    
+                    <div class="ae-line-wrapper">
+                        <svg class="ae-svg-lines" width="120" height="150">
+                            <line class="flow-line animate-dash" x1="0" y1="75" x2="120" y2="75"/>
+                        </svg>
+                    </div>
+
+                    <!-- Encoder Block -->
+                    <div class="ae-block glass-card hover-glow accent-blue" id="ae-encoder" data-tooltip="Encoder: A feedforward neural network that compresses the high-dimensional input into a bottle-necked latent representation.">
+                        <div class="ae-block-header">Encoder</div>
+                        <div class="network-dense-visual">
+                            <!-- Dense layers schematic -->
+                            <div class="net-layer"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div class="net-layer"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div class="net-layer"><span class="dot"></span><span class="dot"></span></div>
+                        </div>
+                        <div class="formula-tag">\(z = f(Wx + b)\)</div>
+                    </div>
+
+                    <div class="ae-line-wrapper">
+                        <svg class="ae-svg-lines" width="120" height="150">
+                            <line class="flow-line animate-dash" x1="0" y1="75" x2="120" y2="75"/>
+                        </svg>
+                    </div>
+
+                    <!-- Latent Space Block (Bottleneck) -->
+                    <div class="ae-block glass-card hover-glow accent-purple bottleneck" id="ae-latent" data-tooltip="Latent Space: The bottleneck where the most essential features are captured in a compressed vector.">
+                        <div class="ae-block-header">Latent Space</div>
+                        <div class="latent-vector-box">
+                            <span class="vector-val">[ 1.8 ]</span>
+                            <span class="vector-val">[ 3.3 ]</span>
+                        </div>
+                        <div class="dim-tag font-glow">Dimension: 2</div>
+                    </div>
+
+                    <div class="ae-line-wrapper">
+                        <svg class="ae-svg-lines" width="120" height="150">
+                            <line class="flow-line animate-dash" x1="0" y1="75" x2="120" y2="75"/>
+                        </svg>
+                    </div>
+
+                    <!-- Decoder Block -->
+                    <div class="ae-block glass-card hover-glow accent-pink" id="ae-decoder" data-tooltip="Decoder: Reconstructs the original input data from the compressed latent vector.">
+                        <div class="ae-block-header">Decoder</div>
+                        <div class="network-dense-visual reverse">
+                            <div class="net-layer"><span class="dot"></span><span class="dot"></span></div>
+                            <div class="net-layer"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                            <div class="net-layer"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                        </div>
+                        <div class="formula-tag">\(\hat{x} = g(W_dz + b_d)\)</div>
+                    </div>
+
+                    <div class="ae-line-wrapper">
+                        <svg class="ae-svg-lines" width="120" height="150">
+                            <line class="flow-line animate-dash" x1="0" y1="75" x2="120" y2="75"/>
+                        </svg>
+                    </div>
+
+                    <!-- Right: Reconstructed Image Block -->
+                    <div class="ae-block glass-card hover-glow" id="ae-output" data-tooltip="Reconstructed Data: The output generated by the decoder, which should closely match the input image.">
+                        <div class="ae-block-header">Reconstructed</div>
+                        <div class="ae-digit-grid small-grid reconstructed-grid">
+                            <!-- JS will populate -->
+                        </div>
+                        <div class="dim-tag">Dimension: 784</div>
+                    </div>
+                </div>
+
+                <div class="diagram-tooltip-panel glass-card">
+                    <p id="tooltip-text">Hover over any block in the architecture pipeline to understand its role.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: ENCODER MATHEMATICS -->
+        <section class="slide" id="slide-4" data-index="4">
+            <div class="slide-content grid-2">
+                <div class="text-block">
+                    <div class="badge">Linear Projection</div>
+                    <h2>How Encoder Learns Latent Space</h2>
+                    <p class="description">
+                        The encoder performs a linear transformation followed by a non-linear activation to project high-dimensional inputs down to latent space.
+                    </p>
+                    
+                    <div class="equation-box glass-card">
+                        <div id="encoder-equation" class="katex-equation">
+                            z = \boldsymbol{W}\boldsymbol{x} + \boldsymbol{b}
+                        </div>
+                        <div class="equation-details">
+                            <span class="eq-term" data-term="z">\(z\) (Latent Vector)</span>
+                            <span class="eq-term" data-term="W">\(W\) (Weight Matrix)</span>
+                            <span class="eq-term" data-term="x">\(x\) (Input Vector)</span>
+                            <span class="eq-term" data-term="b">\(b\) (Bias Vector)</span>
+                        </div>
+                        <div id="equation-desc-box" class="term-description">
+                            Hover over any term in the equation to see its role.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="visual-block-wrapper">
+                    <div class="glass-card interactive-math-card">
+                        <h3>Encoder Worked Example</h3>
+                        <div class="vector-math-container">
+                            <!-- Multiplication Animation Layout -->
+                            <div class="math-grid-layout">
+                                <div class="math-factor-wrapper">
+                                    <div class="math-label">Weight Matrix \(W\)</div>
+                                    <div class="matrix-block dimensions-2x3" id="encoder-matrix-W">
+                                        <div class="matrix-row">
+                                            <div class="matrix-cell" id="e-w-0-0">0.5</div>
+                                            <div class="matrix-cell" id="e-w-0-1">0.2</div>
+                                            <div class="matrix-cell" id="e-w-0-2">0.1</div>
+                                        </div>
+                                        <div class="matrix-row">
+                                            <div class="matrix-cell" id="e-w-1-0">0.3</div>
+                                            <div class="matrix-cell" id="e-w-1-1">0.7</div>
+                                            <div class="matrix-cell" id="e-w-1-2">0.4</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="math-operator">×</div>
+                                
+                                <div class="math-factor-wrapper">
+                                    <div class="math-label">Input \(x\)</div>
+                                    <div class="matrix-block dimensions-3x1" id="encoder-vector-x">
+                                        <div class="matrix-cell" id="e-x-0">2</div>
+                                        <div class="matrix-cell" id="e-x-1">3</div>
+                                        <div class="matrix-cell" id="e-x-2">1</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="math-operator">+</div>
+                                
+                                <div class="math-factor-wrapper">
+                                    <div class="math-label">Bias \(b\)</div>
+                                    <div class="matrix-block dimensions-2x1" id="encoder-vector-b">
+                                        <div class="matrix-cell" id="e-b-0">0.1</div>
+                                        <div class="matrix-cell" id="e-b-1">0.2</div>
+                                    </div>
+                                </div>
+
+                                <div class="math-operator">=</div>
+
+                                <div class="math-factor-wrapper">
+                                    <div class="math-label">Latent \(z\)</div>
+                                    <div class="matrix-block dimensions-2x1 output-vector" id="encoder-vector-z">
+                                        <div class="matrix-cell" id="e-z-0">?</div>
+                                        <div class="matrix-cell" id="e-z-1">?</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="animation-math-steps glass-card">
+                                <div id="encoder-calculation-text">Click Play to begin the mathematical walkthrough.</div>
+                            </div>
+                            
+                            <div class="math-controls">
+                                <button class="btn btn-icon" id="encoder-btn-prev" onclick="mathSim.prev('encoder')">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                                </button>
+                                <button class="btn btn-primary btn-icon" id="encoder-btn-play" onclick="mathSim.togglePlay('encoder')">
+                                    <span id="encoder-play-icon">Play</span>
+                                </button>
+                                <button class="btn btn-icon" id="encoder-btn-next" onclick="mathSim.next('encoder')">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                </button>
+                                <button class="btn btn-icon" id="encoder-btn-reset" onclick="mathSim.reset('encoder')">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                </button>
+                                <div class="speed-slider-container">
+                                    <span class="slider-label">Speed:</span>
+                                    <input type="range" id="encoder-speed" min="500" max="2500" step="250" value="1250" onchange="mathSim.updateSpeed('encoder', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: DECODER MATHEMATICS -->
+        <section class="slide" id="slide-5" data-index="5">
+            <div class="slide-content grid-2">
+                <div class="text-block">
+                    <div class="badge">Reconstruction</div>
+                    <h2>Decoder Mathematics</h2>
+                    <p class="description">
+                        The decoder takes the low-dimensional latent representation \(z\) and maps it back to the original input space, aiming to reconstruct the features as closely as possible.
+                    </p>
+                    
+                    <div class="equation-box glass-card">
+                        <div id="decoder-equation" class="katex-equation">
+                            \hat{x} = \boldsymbol{W_d}\boldsymbol{z} + \boldsymbol{b_d}
+                        </div>
+                        <div class="equation-details">
+                            <span class="eq-term" data-term="x_hat">\(\hat{x}\) (Reconstructed Vector)</span>
+                            <span class="eq-term" data-term="W_d">\(W_d\) (Weight Matrix)</span>
+                            <span class="eq-term" data-term="z_dec">\(z\) (Latent Vector)</span>
+                            <span class="eq-term" data-term="b_d">\(b_d\) (Bias Vector)</span>
+                        </div>
+                        <div id="decoder-equation-desc-box" class="term-description">
+                            Hover over any term to inspect the mathematical components.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="visual-block-wrapper">
+                    <div class="glass-card interactive-math-card">
+                        <h3>Decoder Worked Example</h3>
+                        <div class="vector-math-container">
+                            <div class="math-grid-layout">
+                                <div class="math-factor-wrapper">
+                                    <div class="math-label">Weight Matrix \(W_d\)</div>
+                                    <div class="matrix-block dimensions-3x2" id="decoder-matrix-W">
+                                        <div class="matrix-row">
+                                            <div class="matrix-cell" id="d-w-0-0">0.6</div>
+                                            <div class="matrix-cell" id="d-w-0-1">0.2</div>
+                                        </div>
+                                        <div class="matrix-row">
+                                            <div class="matrix-cell" id="d-w-1-0">0.3</div>
+                                            <div class="matrix-cell" id="d-w-1-1">0.8</div>
+                                        </div>
+                                        <div class="matrix-row">
+                                            <div class="matrix-cell" id="d-w-2-0">0.5</div>
+                                            <div class="matrix-cell" id="d-w-2-1">0.1</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="math-operator">×</div>
+                                
+                                <div class="math-factor-wrapper">
+                                    <div class="math-label">Latent \(z\)</div>
+                                    <div class="matrix-block dimensions-2x1" id="decoder-vector-z">
+                                        <div class="matrix-cell" id="d-z-0">1.8</div>
+                                        <div class="matrix-cell" id="d-z-1">3.3</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="math-operator">=</div>
+
+                                <div class="math-factor-wrapper">
+                                    <div class="math-label">Output \(\hat{x}\)</div>
+                                    <div class="matrix-block dimensions-3x1 output-vector" id="decoder-vector-x">
+                                        <div class="matrix-cell" id="d-x-0">?</div>
+                                        <div class="matrix-cell" id="d-x-1">?</div>
+                                        <div class="matrix-cell" id="d-x-2">?</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="animation-math-steps glass-card">
+                                <div id="decoder-calculation-text">Click Play to begin the mathematical walkthrough.</div>
+                            </div>
+                            
+                            <div class="math-controls">
+                                <button class="btn btn-icon" id="decoder-btn-prev" onclick="mathSim.prev('decoder')">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                                </button>
+                                <button class="btn btn-primary btn-icon" id="decoder-btn-play" onclick="mathSim.togglePlay('decoder')">
+                                    <span id="decoder-play-icon">Play</span>
+                                </button>
+                                <button class="btn btn-icon" id="decoder-btn-next" onclick="mathSim.next('decoder')">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                </button>
+                                <button class="btn btn-icon" id="decoder-btn-reset" onclick="mathSim.reset('decoder')">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                </button>
+                                <div class="speed-slider-container">
+                                    <span class="slider-label">Speed:</span>
+                                    <input type="range" id="decoder-speed" min="500" max="2500" step="250" value="1250" onchange="mathSim.updateSpeed('decoder', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: RECONSTRUCTION LOSS -->
+        <section class="slide" id="slide-6" data-index="6">
+            <div class="slide-content grid-2">
+                <div class="text-block">
+                    <div class="badge">Reconstruction Loss</div>
+                    <h2>Quantifying Error: Reconstruction Loss</h2>
+                    <p class="description">
+                        To teach the model how to compress and reconstruct, we measure the difference between original inputs \(x\) and reconstructed outputs \(\hat{x}\) using Mean Squared Error (MSE).
+                    </p>
+                    
+                    <div class="equation-box glass-card">
+                        <div id="loss-equation" class="katex-equation">
+                            L = \frac{1}{n}\sum_{i=1}^{n} (x_i - \hat{x}_i)^2
+                        </div>
+                    </div>
+
+                    <div class="learning-loop glass-card">
+                        <div class="loop-title">Optimization Feedback Loop</div>
+                        <div class="loop-flow">
+                            <div class="loop-node error-node">Large Loss</div>
+                            <div class="loop-arrow">→</div>
+                            <div class="loop-node">Backpropagation</div>
+                            <div class="loop-arrow">→</div>
+                            <div class="loop-node">Weights Updated</div>
+                            <div class="loop-arrow">→</div>
+                            <div class="loop-node success-node">Better Latent Space</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="visual-block-wrapper">
+                    <div class="glass-card interactive-math-card">
+                        <h3>Step-by-step Loss Calculation</h3>
+                        <div class="loss-calculation-flow">
+                            <!-- Vectors values comparison -->
+                            <div class="vector-comparison">
+                                <div class="vec-column">
+                                    <span class="vec-header">Input \(x\)</span>
+                                    <div class="mini-vector">
+                                        <div class="vector-cell">2</div>
+                                        <div class="vector-cell">3</div>
+                                        <div class="vector-cell">1</div>
+                                    </div>
+                                </div>
+                                <div class="vec-minus">−</div>
+                                <div class="vec-column">
+                                    <span class="vec-header">Output \(\hat{x}\)</span>
+                                    <div class="mini-vector">
+                                        <div class="vector-cell">1.74</div>
+                                        <div class="vector-cell">3.18</div>
+                                        <div class="vector-cell">1.23</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Steps of SSE/MSE math -->
+                            <div class="loss-steps-container">
+                                <div class="loss-step-row" id="loss-row-0">
+                                    <span class="loss-label">Dim 1:</span>
+                                    <span class="loss-calc">\((2 - 1.74)^2 = (0.26)^2\)</span>
+                                    <span class="loss-val">0.0676</span>
+                                </div>
+                                <div class="loss-step-row" id="loss-row-1">
+                                    <span class="loss-label">Dim 2:</span>
+                                    <span class="loss-calc">\((3 - 3.18)^2 = (-0.18)^2\)</span>
+                                    <span class="loss-val">0.0324</span>
+                                </div>
+                                <div class="loss-step-row" id="loss-row-2">
+                                    <span class="loss-label">Dim 3:</span>
+                                    <span class="loss-calc">\((1 - 1.23)^2 = (-0.23)^2\)</span>
+                                    <span class="loss-val">0.0529</span>
+                                </div>
+                                <div class="loss-divider"></div>
+                                <div class="loss-step-row total-row" id="loss-row-total">
+                                    <span class="loss-label">Average Loss:</span>
+                                    <span class="loss-calc">\(\frac{0.0676 + 0.0324 + 0.0529}{3}\)</span>
+                                    <span class="loss-val highlight-val">0.051</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary" onclick="animateLossCalculation()">Animate Calculation</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 7: INTERACTIVE LATENT SPACE -->
+        <section class="slide" id="slide-7" data-index="7">
+            <div class="slide-content grid-2">
+                <div class="text-block">
+                    <div class="badge">Interactive Simulation</div>
+                    <h2>The Topology of Latent Space</h2>
+                    <p class="description">
+                        In a well-trained model, latent space displays a continuous topology: similar data clusters together, and moving through the space smoothly morphs features.
+                    </p>
+                    <div class="cluster-legend">
+                        <div class="legend-item"><span class="legend-color cat-color"></span> Cats (Top Left)</div>
+                        <div class="legend-item"><span class="legend-color dog-color"></span> Dogs (Top Right)</div>
+                        <div class="legend-item"><span class="legend-color car-color"></span> Cars (Bottom Center)</div>
+                    </div>
+                    <div class="interactive-instruction glass-card">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="neon-text"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                        <div>
+                            <strong>Drag the crosshair</strong> inside the latent coordinate system to interpolate between representation features in real-time.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="visual-block-wrapper split-visual">
+                    <!-- Left Coordinate System -->
+                    <div class="glass-card latent-graph-card">
+                        <div class="graph-header">2D Latent Representation Space</div>
+                        <div class="latent-axes-wrapper">
+                            <canvas id="latent-graph-canvas" width="360" height="360"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Right Generated Output -->
+                    <div class="glass-card latent-generator-card">
+                        <div class="generator-header">Decoded Generative Canvas</div>
+                        <div class="canvas-output-wrapper">
+                            <canvas id="generator-canvas" width="280" height="280"></canvas>
+                        </div>
+                        <div class="current-latent-coords">
+                            Latent vector \(z\) = [<span id="coord-z1">-0.50</span>, <span id="coord-z2">0.50</span>]
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 8: MODERN AI ARCHITECTURES -->
+        <section class="slide" id="slide-8" data-index="8">
+            <div class="slide-content">
+                <div class="badge center-badge">State of the Art</div>
+                <h2 class="center-title">How Modern AI Uses Latent Space</h2>
+                <p class="center-subtitle font-glow">From compression bottlenecks to rich generative manifolds</p>
+                
+                <div class="cards-grid">
+                    <!-- VAE Card -->
+                    <div class="expandable-card glass-card" onclick="toggleExpandCard(this)">
+                        <div class="card-header">
+                            <div class="card-icon blue-glow">μ/σ</div>
+                            <h3>Variational Autoencoder (VAE)</h3>
+                        </div>
+                        <div class="card-summary">
+                            Forces the latent space to follow a standard Gaussian distribution, enabling continuous sampling and interpolation.
+                        </div>
+                        <div class="card-details">
+                            <p>Unlike standard autoencoders which map inputs to discrete vectors, VAEs map inputs to a probability distribution (mean \(\mu\) and variance \(\sigma\)). This continuous structure ensures no "gaps" exist in the latent space, making it perfect for generating new data by sampling from random points.</p>
+                            <div class="vae-diagram mini-diagram">
+                                <div class="dia-block">Input</div>
+                                <div class="dia-arrow">→</div>
+                                <div class="dia-block double">
+                                    <span>\(\mu\) (Mean)</span>
+                                    <span>\(\sigma\) (Variance)</span>
+                                </div>
+                                <div class="dia-arrow">→</div>
+                                <div class="dia-block accent-purple">\(z \sim N(\mu, \sigma^2)\)</div>
+                                <div class="dia-arrow">→</div>
+                                <div class="dia-block">Decoder</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GAN Card -->
+                    <div class="expandable-card glass-card" onclick="toggleExpandCard(this)">
+                        <div class="card-header">
+                            <div class="card-icon purple-glow">G/D</div>
+                            <h3>Generative Adversarial Nets (GAN)</h3>
+                        </div>
+                        <div class="card-summary">
+                            Maps a random noise latent vector directly to photo-realistic synthetic images through adversarial games.
+                        </div>
+                        <div class="card-details">
+                            <p>GANs feed a random latent vector \(z \sim N(0, I)\) to a Generator. The Generator transforms this mathematical noise into structured data (like faces). A Discriminator acts as a critic, forcing the Generator to map latent dimensions to semantic concepts (like hair color or expression).</p>
+                            <div class="gan-diagram mini-diagram">
+                                <div class="dia-block accent-purple">Noise \(z\)</div>
+                                <div class="dia-arrow">→</div>
+                                <div class="dia-block">Generator</div>
+                                <div class="dia-arrow">→</div>
+                                <div class="dia-block">Fake Image</div>
+                                <div class="dia-arrow">→</div>
+                                <div class="dia-block critic">Discriminator</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Diffusion Card -->
+                    <div class="expandable-card glass-card" onclick="toggleExpandCard(this)">
+                        <div class="card-header">
+                            <div class="card-icon pink-glow">t-1</div>
+                            <h3>Latent Diffusion Models</h3>
+                        </div>
+                        <div class="card-summary">
+                            Performs the complex denoising process inside a compressed latent space to drastically reduce computational load.
+                        </div>
+                        <div class="card-details">
+                            <p>Instead of denoising pixels directly (which is slow and compute-heavy), models like Stable Diffusion encode images into a latent space first. They perform hundreds of steps of noise reduction in this compressed manifold, and decode back to pixel space at the final step.</p>
+                            <div class="diffusion-diagram mini-diagram">
+                                <div class="dia-block">Pixel Image</div>
+                                <div class="dia-arrow">→</div>
+                                <div class="dia-block accent-blue">Latent Space</div>
+                                <div class="dia-arrow-bidirectional">← Denoise →</div>
+                                <div class="dia-block noise-box">Gaussian Noise</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transformers Card -->
+                    <div class="expandable-card glass-card" onclick="toggleExpandCard(this)">
+                        <div class="card-header">
+                            <div class="card-icon green-glow">Embed</div>
+                            <h3>Transformers & Embeddings</h3>
+                        </div>
+                        <div class="card-summary">
+                            Encodes words, code, and concepts into dense high-dimensional semantic spaces to understand relationships.
+                        </div>
+                        <div class="card-details">
+                            <p>Large Language Models (LLMs) convert raw text tokens into multi-dimensional embeddings (e.g., 1536 dimensions for GPT-4). Inside this latent space, semantic associations are represented as spatial distance. The concept of "King - Man + Woman = Queen" is solved mathematically.</p>
+                            <div class="transformer-diagram mini-diagram">
+                                <div class="dia-block">Word Token</div>
+                                <div class="dia-arrow">→</div>
+                                <div class="dia-block accent-green">Embedding Vector</div>
+                                <div class="dia-arrow">→</div>
+                                <div class="dia-block">Self-Attention Layers</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 9: REAL APPLICATIONS -->
+        <section class="slide" id="slide-9" data-index="9">
+            <div class="slide-content">
+                <div class="badge center-badge">Industry</div>
+                <h2 class="center-title">Real-World Applications</h2>
+                <p class="center-subtitle">Where Latent Space changes technology in production systems</p>
+                
+                <div class="grid-app-cards">
+                    <div class="app-card glass-card hover-glow">
+                        <div class="app-card-title">Image Compression</div>
+                        <p>Encoding pictures to highly compressed latent dimensions for lightning-fast transmission, decoding back with near-perfect fidelity.</p>
+                    </div>
+                    <div class="app-card glass-card hover-glow">
+                        <div class="app-card-title">Stable Diffusion</div>
+                        <p>Generating high-resolution photorealistic art by executing text-conditioned denoising steps directly inside compressed latent coordinates.</p>
+                    </div>
+                    <div class="app-card glass-card hover-glow">
+                        <div class="app-card-title">ChatGPT Embeddings</div>
+                        <p>Representing complex textual contexts as vectors, allowing chatbots to retrieve semantic context from vector databases.</p>
+                    </div>
+                    <div class="app-card glass-card hover-glow">
+                        <div class="app-card-title">Recommendation Systems</div>
+                        <p>Mapping users and items into a shared latent space; recommendations are generated by finding items closest to user coordinates.</p>
+                    </div>
+                    <div class="app-card glass-card hover-glow">
+                        <div class="app-card-title">Semantic Search</div>
+                        <p>Retrieving documents based on conceptual matches rather than keyword matches by computing cosine similarity in embeddings.</p>
+                    </div>
+                    <div class="app-card glass-card hover-glow">
+                        <div class="app-card-title">Face Recognition</div>
+                        <p>Reducing security camera faces to a 128-dimensional embedding, verifying identity by comparing distances to authorized templates.</p>
+                    </div>
+                    <div class="app-card glass-card hover-glow">
+                        <div class="app-card-title">Anomaly Detection</div>
+                        <p>Flagging financial fraud or network intrusions when new vectors map far away from normal data clusters in latent space.</p>
+                    </div>
+                    <div class="app-card glass-card hover-glow">
+                        <div class="app-card-title">Medical Imaging</div>
+                        <p>Reconstructing clean MRI/CT scans from noisy partial inputs by regularizing projection inside latent representations.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 10: WRAP UP / THANK YOU -->
+        <section class="slide" id="slide-10" data-index="10">
+            <div class="slide-content final-slide-content">
+                <div class="badge neon-text">Summary</div>
+                
+                <!-- Complete Flow Diagram -->
+                <div class="full-flow-diagram glass-card">
+                    <div class="flow-step">
+                        <span class="step-num">1</span>
+                        <div class="step-label">Raw Data</div>
+                        <div class="step-desc">High-Dim Input</div>
+                    </div>
+                    <div class="flow-arrow-wide">→</div>
+                    <div class="flow-step accent-blue-border">
+                        <span class="step-num">2</span>
+                        <div class="step-label">Encoder</div>
+                        <div class="step-desc">Dimensionality Reduction</div>
+                    </div>
+                    <div class="flow-arrow-wide">→</div>
+                    <div class="flow-step accent-purple-border">
+                        <span class="step-num">3</span>
+                        <div class="step-label">Latent Space</div>
+                        <div class="step-desc">Meaningful Manifold</div>
+                    </div>
+                    <div class="flow-arrow-wide">→</div>
+                    <div class="flow-step accent-pink-border">
+                        <span class="step-num">4</span>
+                        <div class="step-label">Decoder</div>
+                        <div class="step-desc">Data Reconstruction</div>
+                    </div>
+                    <div class="flow-arrow-wide">→</div>
+                    <div class="flow-step">
+                        <span class="step-num">5</span>
+                        <div class="step-label">Generation</div>
+                        <div class="step-desc">Synthetic Output</div>
+                    </div>
+                </div>
+
+                <div class="final-quote-box">
+                    <p class="final-quote">
+                        "Latent Space is the mathematical language through which deep learning models understand, compress, reconstruct, and generate complex data."
+                    </p>
+                </div>
+
+                <h1 class="thank-you-title" id="thank-you-trigger">Thank You</h1>
+                <p class="final-subtext">MCA (Generative AI) Students Presentation</p>
+                <p class="author-credit-end" style="color: var(--accent-purple); font-size: 1.1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-top: -15px; margin-bottom: 35px; text-shadow: 0 0 8px rgba(155, 81, 224, 0.3);">Made by Lingesh</p>
+                
+                <div class="final-buttons">
+                    <button class="btn btn-secondary" onclick="presentation.goTo(1)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        Back to Start
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Controls & Keynote Buttons -->
+    <footer class="app-footer">
+        <button class="btn btn-secondary btn-icon" id="ctrl-prev" onclick="presentation.prev()" title="Previous Slide (Left Arrow)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Prev
+        </button>
+        <button class="btn btn-secondary btn-icon" id="ctrl-home" onclick="presentation.goTo(1)" title="Home (ESC)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </button>
+        <button class="btn btn-primary btn-icon" id="ctrl-next" onclick="presentation.next()" title="Next Slide (Right Arrow / Spacebar)">
+            Next
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+    </footer>
+
+    <!-- Custom JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
